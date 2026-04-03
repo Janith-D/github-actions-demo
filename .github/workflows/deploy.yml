@@ -12,14 +12,16 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     - uses: hashicorp/setup-terraform@v3
-    - name: Terraform
-      id: credentials
+    - name: Setup GCP Credentials
       run: |
-        # Get GCP credentials
-        echo "${KEY}" | base64 -d > ~/key.json
-        export GOOGLE_APPLICATION_CREDENTIALS=~/key.json
+        echo "${{ secrets.SERVICE_ACCOUNT }}" | base64 -d > ${{ runner.temp }}/key.json
+        echo "GOOGLE_APPLICATION_CREDENTIALS=${{ runner.temp }}/key.json" >> $GITHUB_ENV
+    - name: Terraform Init and Validate
+      run: |
         cd terraform
-        terraform init && terraform validate && terraform apply -auto-approve
-      env:
-        KEY: ${{secrets.SERVICE_ACCOUNT}}
-        GOOGLE_APPLICATION_CREDENTIALS: ~/key.json
+        terraform init
+        terraform validate
+    - name: Terraform Apply
+      run: |
+        cd terraform
+        terraform apply -auto-approve
