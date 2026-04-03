@@ -9,19 +9,35 @@ jobs:
   terraform:
     name: terraform
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
     - uses: actions/checkout@v4
+    
+    - name: Authenticate to Google Cloud
+      uses: google-github-actions/auth@v2
+      with:
+        credentials_json: ${{ secrets.SERVICE_ACCOUNT }}
+    
     - uses: hashicorp/setup-terraform@v3
-    - name: Terraform
-      id: credentials
+    
+    - name: Terraform Init
       run: |
-        # Get GCP credentials
-        echo "${KEY}" | base64 -d > ~/key.json
-        export GOOGLE_APPLICATION_CREDENTIALS=~/key.json
         cd terraform
-        terraform init && terraform validate 
+        terraform init
+    
+    - name: Terraform Validate
+      run: |
+        cd terraform
+        terraform validate
+    
+    - name: Terraform Workspace Production
+      run: |
+        cd terraform
         terraform workspace new prod || terraform workspace select prod
+    
+    - name: Terraform Apply to Production
+      run: |
+        cd terraform
         terraform apply -auto-approve
-      env:
-        KEY: ${{secrets.SERVICE_ACCOUNT}}
-        GOOGLE_APPLICATION_CREDENTIALS: ~/key.json
