@@ -9,11 +9,11 @@ provider "google-beta" {
 }
 
 terraform {
-  required_version = "1.7.4"
-  backend "gcs" {
-    bucket = "adopt-a-book-terraform-state"
-    prefix = "terraform/edge"
-  }
+  required_version = ">= 1.7.4"
+  # backend "gcs" {
+  #   bucket = "adopt-a-book-terraform-state"
+  #   prefix = "terraform/edge"
+  # }
   required_providers {
     google = {
       source  = "hashicorp/google"
@@ -40,6 +40,8 @@ resource "google_project_service" "enable_api" {
     "artifactregistry.googleapis.com",
     "run.googleapis.com",
     "iamcredentials.googleapis.com",
+    "cloudfunctions.googleapis.com",
+    "cloudbuild.googleapis.com",
   ])
 
   service = each.key # value and key are the same for a set
